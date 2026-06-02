@@ -1,0 +1,336 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice - Juragan Percetakan 99</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f5f5f5;
+    margin:0;
+    padding:20px;
+}
+
+.invoice{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    border-bottom:3px solid #333;
+    padding-bottom:15px;
+}
+
+.company h1{
+    margin:0;
+}
+
+.company p{
+    margin:3px 0;
+}
+
+.invoice-info{
+    text-align:right;
+}
+
+.form-control{
+    width:100%;
+    padding:6px;
+    box-sizing:border-box;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th{
+    background:#333;
+    color:white;
+    padding:10px;
+}
+
+table td{
+    border:1px solid #ddd;
+    padding:8px;
+}
+
+input{
+    width:100%;
+    border:none;
+    outline:none;
+}
+
+.btn{
+    padding:10px 15px;
+    border:none;
+    cursor:pointer;
+    border-radius:4px;
+    margin-top:10px;
+}
+
+.btn-add{
+    background:#28a745;
+    color:white;
+}
+
+.btn-print{
+    background:#007bff;
+    color:white;
+}
+
+.summary{
+    margin-top:20px;
+    width:350px;
+    float:right;
+}
+
+.summary table{
+    margin-top:0;
+}
+
+.summary td{
+    padding:10px;
+}
+
+.total{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.ketentuan{
+    clear:both;
+    margin-top:40px;
+}
+
+.status{
+    font-weight:bold;
+    color:#d9534f;
+}
+
+@media print{
+    .btn{
+        display:none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="invoice">
+
+<div class="header">
+<div class="company">
+<h1>JURAGAN PERCETAKAN 99</h1>
+<p>Ds. Sumbermulyo RT 001/RW 001</p>
+<p>Kec. Tlogowungu, Kab. Pati - Jawa Tengah</p>
+<p>Telp. 08 577 577 1926</p>
+</div>
+
+<div class="invoice-info">
+<h3>INVOICE</h3>
+<p>No: <input type="text"></p>
+<p>Tanggal: <input type="date"></p>
+</div>
+</div>
+
+<br>
+
+<h3>Data Pelanggan</h3>
+<input class="form-control" placeholder="Nama Pelanggan">
+
+<table id="tabelProduk">
+<thead>
+<tr>
+<th>No</th>
+<th>Produk/Jasa</th>
+<th>Qty</th>
+<th>Harga</th>
+<th>Jumlah</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>1</td>
+<td><input></td>
+<td><input type="number" class="qty" value="1"></td>
+<td><input type="number" class="harga" value="0"></td>
+<td class="jumlah">Rp 0</td>
+</tr>
+</tbody>
+</table>
+
+<button class="btn btn-add" onclick="tambahBaris()">
++ Tambah Produk
+</button>
+
+<div class="summary">
+<table>
+<tr>
+<td>Subtotal</td>
+<td id="subtotal">Rp 0</td>
+</tr>
+
+<tr>
+<td>DP Dibayar</td>
+<td>
+<input type="number" id="dp" value="0"
+oninput="hitungTotal()">
+</td>
+</tr>
+
+<tr>
+<td>Sisa Tagihan</td>
+<td id="sisa">Rp 0</td>
+</tr>
+
+<tr>
+<td class="total">TOTAL</td>
+<td class="total" id="grandtotal">Rp 0</td>
+</tr>
+
+<tr>
+<td>Status</td>
+<td id="status" class="status">
+BELUM LUNAS
+</td>
+</tr>
+</table>
+</div>
+
+<div class="ketentuan">
+<h3>Ketentuan</h3>
+
+<p>
+<strong>Sistem Pembayaran:</strong><br>
+TRANSFER VIA BRI<br>
+1753 01001 057 535<br>
+AN. MUHLISIN
+</p>
+
+<p><strong>Ongkos Kirim:</strong> Ditanggung Pembeli</p>
+
+<p><strong>Tanggal Pengiriman:</strong>
+<input type="date"></p>
+
+<p><strong>Spesifikasi:</strong></p>
+<textarea style="width:100%;height:100px;"></textarea>
+
+<br><br>
+
+<button class="btn btn-print"
+onclick="window.print()">
+🖨 Cetak Invoice
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+function formatRupiah(angka){
+return "Rp " + angka.toLocaleString("id-ID");
+}
+
+function hitungTotal(){
+
+let total=0;
+
+document.querySelectorAll("#tabelProduk tbody tr")
+.forEach(row=>{
+
+let qty=parseFloat(
+row.querySelector(".qty").value
+)||0;
+
+let harga=parseFloat(
+row.querySelector(".harga").value
+)||0;
+
+let jumlah=qty*harga;
+
+row.querySelector(".jumlah").innerHTML=
+formatRupiah(jumlah);
+
+total+=jumlah;
+
+});
+
+document.getElementById("subtotal")
+.innerHTML=formatRupiah(total);
+
+document.getElementById("grandtotal")
+.innerHTML=formatRupiah(total);
+
+let dp=parseFloat(
+document.getElementById("dp").value
+)||0;
+
+let sisa=total-dp;
+
+document.getElementById("sisa")
+.innerHTML=formatRupiah(sisa);
+
+if(sisa<=0 && total>0){
+document.getElementById("status")
+.innerHTML="LUNAS";
+document.getElementById("status")
+.style.color="green";
+}else{
+document.getElementById("status")
+.innerHTML="BELUM LUNAS";
+document.getElementById("status")
+.style.color="red";
+}
+
+}
+
+function tambahBaris(){
+
+let tbody=
+document.querySelector("#tabelProduk tbody");
+
+let nomor=tbody.rows.length+1;
+
+let row=tbody.insertRow();
+
+row.innerHTML=`
+<td>${nomor}</td>
+<td><input></td>
+<td><input type="number" class="qty" value="1"></td>
+<td><input type="number" class="harga" value="0"></td>
+<td class="jumlah">Rp 0</td>
+`;
+
+pasangEvent();
+hitungTotal();
+}
+
+function pasangEvent(){
+
+document.querySelectorAll(".qty,.harga")
+.forEach(el=>{
+el.oninput=hitungTotal;
+});
+
+}
+
+pasangEvent();
+hitungTotal();
+
+</script>
+
+</body>
+</html>
+```
